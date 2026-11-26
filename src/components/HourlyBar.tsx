@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, View } from 'react-native';
+import { FadeIn } from '@/components/Anim';
 import { INK, MONO } from '@/lib/theme';
 import { hourOf, rounded, weatherIcon } from '@/lib/weather';
 import type { Hourly } from '@/lib/sqlite/db';
 
-/** 5 hours visible at a time; the bar above shows where you are in the scroll. */
-export function HourlyBar({ hours }: { hours: Hourly[] }) {
+/** 5 hours visible at a time; items cascade in, and the bar above tracks the scroll. */
+export function HourlyBar({ hours, animKey }: { hours: Hourly[]; animKey?: unknown }) {
   const [viewW, setViewW] = useState(0);
   const [contentW, setContentW] = useState(0);
   const [x, setX] = useState(0);
@@ -36,11 +37,18 @@ export function HourlyBar({ hours }: { hours: Hourly[] }) {
           onContentSizeChange={(w) => setContentW(w)}
         >
           {hours.map((h, i) => (
-            <View key={h.time} style={{ width: itemW, alignItems: 'center' }}>
+            <FadeIn
+              key={h.time}
+              delay={Math.min(i, 6) * 60}
+              kind="up"
+              distance={16}
+              retrigger={animKey}
+              style={{ width: itemW, alignItems: 'center' }}
+            >
               <Text style={{ fontFamily: MONO, fontSize: 13, color: INK }}>{i === 0 ? 'now' : hourOf(h.time)}</Text>
               <Text style={{ fontSize: 26, marginVertical: 8 }}>{weatherIcon(h.weather_code)}</Text>
               <Text style={{ fontFamily: MONO, fontSize: 15, color: INK }}>{rounded(h.temp)}</Text>
-            </View>
+            </FadeIn>
           ))}
         </ScrollView>
       )}

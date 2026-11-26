@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as ExpoLocation from 'expo-location';
+import { Bounce, FadeIn, Pulse } from '@/components/Anim';
 import { Footer, Header } from '@/components/Parts';
 import { useAllLocations } from '@/hook/useAllLocations';
 import { useWeatherSync } from '@/hook/useWeatherSync';
@@ -103,57 +104,65 @@ export default function LocationsScreen() {
       <Header back />
 
       {/* search */}
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <TouchableOpacity onPress={() => inputRef.current?.focus()} hitSlop={10}>
-          <Feather name="search" size={30} color={INK} />
-        </TouchableOpacity>
-        <TextInput
-          ref={inputRef}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="SEARCH LOCATION"
-          placeholderTextColor={INK}
-          autoCorrect={false}
-          style={{
-            flex: 1, marginLeft: 12, borderWidth: 1.5, borderColor: INK, borderRadius: 8,
-            paddingVertical: 10, textAlign: 'center', fontFamily: MONO, fontSize: 14, color: INK,
-          }}
-        />
-      </View>
+      <FadeIn delay={50} distance={-14}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Bounce onPress={() => inputRef.current?.focus()} hitSlop={10} scaleTo={0.8}>
+            <Feather name="search" size={30} color={INK} />
+          </Bounce>
+          <TextInput
+            ref={inputRef}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="SEARCH LOCATION"
+            placeholderTextColor={INK}
+            autoCorrect={false}
+            style={{
+              flex: 1, marginLeft: 12, borderWidth: 1.5, borderColor: INK, borderRadius: 8,
+              paddingVertical: 10, textAlign: 'center', fontFamily: MONO, fontSize: 14, color: INK,
+            }}
+          />
+        </View>
+      </FadeIn>
 
-      <TouchableOpacity onPress={useCurrentLocation} disabled={isSyncing} style={{ paddingVertical: 14 }}>
-        <Text style={{ textAlign: 'center', fontFamily: MONO, fontSize: 16, color: INK }}>
-          Tap to use current location
-        </Text>
-      </TouchableOpacity>
+      <FadeIn delay={150}>
+        <Bounce onPress={useCurrentLocation} disabled={isSyncing} style={{ paddingVertical: 14 }} scaleTo={0.97}>
+          <Text style={{ textAlign: 'center', fontFamily: MONO, fontSize: 16, color: INK }}>
+            Tap to use current location
+          </Text>
+        </Bounce>
+      </FadeIn>
 
       {showResults ? (
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
           {searching && <ActivityIndicator color={INK} style={{ marginTop: 24 }} />}
           {!searching && results.length === 0 && (
-            <Text style={{ textAlign: 'center', fontFamily: MONO, color: FAINT, marginTop: 24 }}>
-              no results, try another name
-            </Text>
+            <FadeIn>
+              <Text style={{ textAlign: 'center', fontFamily: MONO, color: FAINT, marginTop: 24 }}>
+                no results, try another name
+              </Text>
+            </FadeIn>
           )}
           {results.map((r, i) => (
-            <TouchableOpacity
-              key={`${r.latitude},${r.longitude},${i}`}
-              onPress={() => addLocation(r)}
-              disabled={isSyncing}
-              style={{
-                borderWidth: 2, borderColor: INK, borderRadius: 12, padding: 16, marginBottom: 12,
-                opacity: isSyncing ? 0.5 : 1,
-              }}
-            >
-              <Text style={{ fontFamily: MONO, fontSize: 18, color: INK }}>{r.name}</Text>
-              <Text style={{ fontFamily: MONO, fontSize: 13, color: FAINT, marginTop: 4 }}>
-                {[r.admin1, r.country].filter(Boolean).join(', ')}
-              </Text>
-            </TouchableOpacity>
+            <FadeIn key={`${r.latitude},${r.longitude},${i}`} delay={i * 70} distance={22}>
+              <Bounce
+                onPress={() => addLocation(r)}
+                disabled={isSyncing}
+                scaleTo={0.97}
+                style={{
+                  borderWidth: 2, borderColor: INK, borderRadius: 12, padding: 16, marginBottom: 12,
+                  opacity: isSyncing ? 0.5 : 1,
+                }}
+              >
+                <Text style={{ fontFamily: MONO, fontSize: 18, color: INK }}>{r.name}</Text>
+                <Text style={{ fontFamily: MONO, fontSize: 13, color: FAINT, marginTop: 4 }}>
+                  {[r.admin1, r.country].filter(Boolean).join(', ')}
+                </Text>
+              </Bounce>
+            </FadeIn>
           ))}
         </ScrollView>
       ) : (
-        // three stacked slots, exactly like the sketch
+        // three stacked slots; each slides in from the right
         <View style={{ flex: 1, borderWidth: 2, borderColor: INK, borderRadius: 14, overflow: 'hidden', marginBottom: 8 }}>
           {Array.from({ length: MAX_LOCATIONS }).map((_, i) => {
             const loc = locations[i];
@@ -161,39 +170,47 @@ export default function LocationsScreen() {
 
             if (!loc) {
               return (
-                <TouchableOpacity
-                  key={i}
-                  onPress={() => inputRef.current?.focus()}
-                  style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, border]}
-                >
-                  <Text style={{ fontFamily: MONO, fontSize: 84, color: INK }}>?</Text>
-                </TouchableOpacity>
+                <FadeIn key={i} kind="right" distance={60} delay={250 + i * 120} style={{ flex: 1 }}>
+                  <Bounce
+                    onPress={() => inputRef.current?.focus()}
+                    scaleTo={0.98}
+                    outerStyle={{ flex: 1 }}
+                    style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, border]}
+                  >
+                    <Pulse>
+                      <Text style={{ fontFamily: MONO, fontSize: 84, color: INK }}>?</Text>
+                    </Pulse>
+                  </Bounce>
+                </FadeIn>
               );
             }
 
             return (
-              <TouchableOpacity key={loc.id} onPress={() => select(loc.id)} style={[{ flex: 1, padding: 12 }, border]}>
-                <Text style={{ fontFamily: MONO, fontSize: 16, color: INK }}>
-                  {loc.name}
-                  {loc.id === selectedId ? '  •' : ''}
-                </Text>
-                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={{ fontFamily: MONO, fontSize: 64, fontWeight: '300', color: INK }}>
-                    {rounded(loc.current_temp)}
+              <FadeIn key={loc.id} kind="right" distance={60} delay={250 + i * 120} style={{ flex: 1 }}>
+                <Bounce onPress={() => select(loc.id)} scaleTo={0.98} outerStyle={{ flex: 1 }} style={[{ flex: 1, padding: 12 }, border]}>
+                  <Text style={{ fontFamily: MONO, fontSize: 16, color: INK }}>
+                    {loc.name}
+                    {loc.id === selectedId ? '  •' : ''}
                   </Text>
-                  <Text style={{ flex: 1, fontFamily: MONO, fontSize: 14, marginLeft: 8, color: INK }}>
-                    {getVibe(loc.current_temp, loc.current_weather_code, loc.upcoming_codes)}
-                  </Text>
-                  <Text style={{ fontSize: 40, marginRight: 28 }}>{weatherIcon(loc.current_weather_code)}</Text>
-                </View>
-                <TouchableOpacity
-                  onPress={() => confirmRemove(loc.id, loc.name)}
-                  hitSlop={12}
-                  style={{ position: 'absolute', right: 12, bottom: 12 }}
-                >
-                  <Feather name="trash-2" size={20} color={INK} />
-                </TouchableOpacity>
-              </TouchableOpacity>
+                  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ fontFamily: MONO, fontSize: 64, fontWeight: '300', color: INK }}>
+                      {rounded(loc.current_temp)}
+                    </Text>
+                    <Text style={{ flex: 1, fontFamily: MONO, fontSize: 14, marginLeft: 8, color: INK }}>
+                      {getVibe(loc.current_temp, loc.current_weather_code, loc.upcoming_codes)}
+                    </Text>
+                    <Text style={{ fontSize: 40, marginRight: 28 }}>{weatherIcon(loc.current_weather_code)}</Text>
+                  </View>
+                  <Bounce
+                    onPress={() => confirmRemove(loc.id, loc.name)}
+                    hitSlop={12}
+                    scaleTo={0.7}
+                    outerStyle={{ position: 'absolute', right: 12, bottom: 12 }}
+                  >
+                    <Feather name="trash-2" size={20} color={INK} />
+                  </Bounce>
+                </Bounce>
+              </FadeIn>
             );
           })}
         </View>

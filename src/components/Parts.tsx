@@ -1,6 +1,8 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import { Bounce } from '@/components/Anim';
 import { INK, MONO } from '@/lib/theme';
 
 export function Header({ back = false }: { back?: boolean }) {
@@ -10,9 +12,9 @@ export function Header({ back = false }: { back?: boolean }) {
   }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14 }}>
-      <TouchableOpacity onPress={() => router.back()} hitSlop={12}>
+      <Bounce onPress={() => router.back()} hitSlop={12} scaleTo={0.8}>
         <Feather name="arrow-left" size={24} color={INK} />
-      </TouchableOpacity>
+      </Bounce>
       <Text style={[title, { flex: 1, textAlign: 'center', marginRight: 24 }]}>CLEAN WEATHER</Text>
     </View>
   );
@@ -26,26 +28,28 @@ export function Footer() {
   );
 }
 
-/** The thin-thick-thin bar from the sketch. */
-export function Handle({ onPress }: { onPress?: () => void }) {
-  const line = (w: number, h: number) => (
-    <View style={{ width: w, height: h, borderRadius: h, backgroundColor: INK }} />
-  );
+/** The thin-thick-thin bar. The middle bar stretches when `active`. */
+export function Handle({ onPress, active = false }: { onPress?: () => void; active?: boolean }) {
+  const mid = useRef(new Animated.Value(100)).current;
+  useEffect(() => {
+    Animated.spring(mid, { toValue: active ? 150 : 100, friction: 6, tension: 80, useNativeDriver: false }).start();
+  }, [active, mid]);
+
   return (
-    <TouchableOpacity
+    <Bounce
       onPress={onPress}
-      activeOpacity={0.6}
+      scaleTo={0.9}
       hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10 }}
     >
-      {line(44, 2)}
-      {line(100, 5)}
-      {line(44, 2)}
-    </TouchableOpacity>
+      <View style={{ width: 44, height: 2, borderRadius: 2, backgroundColor: INK }} />
+      <Animated.View style={{ width: mid, height: 5, borderRadius: 3, backgroundColor: INK }} />
+      <View style={{ width: 44, height: 2, borderRadius: 2, backgroundColor: INK }} />
+    </Bounce>
   );
 }
 
-/** Calendar icon with a day number, as in the sketch. */
+/** Calendar icon with a day number. */
 export function CalChip({ day }: { day: number | string }) {
   return (
     <View

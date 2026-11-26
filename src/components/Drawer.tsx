@@ -1,5 +1,6 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Bounce, FadeIn } from '@/components/Anim';
 import { CalChip, Handle, Pin } from '@/components/Parts';
 import { INK, MONO } from '@/lib/theme';
 import { dayOfMonth, rounded, weatherDescription, weekdayShort } from '@/lib/weather';
@@ -14,36 +15,40 @@ type Props = { expanded: boolean; onToggle: () => void; daily: Daily[]; name: st
 export function Drawer({ expanded, onToggle, daily, name }: Props) {
   const first = daily[0];
   const last = daily[daily.length - 1];
-  const onDates = () => (expanded ? router.push('/week/week') : onToggle());
-  const onPlace = () => (expanded ? router.push('/location/Locations') : onToggle());
+  const onDates = () => (expanded ? router.push('/week') : onToggle());
+  const onPlace = () => (expanded ? router.push('/Locations') : onToggle());
 
   return (
     <View>
-      <Handle onPress={onToggle} />
+      <Handle onPress={onToggle} active={expanded} />
 
       <View style={{ borderWidth: 2, borderColor: INK, borderRadius: 14, padding: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <TouchableOpacity onPress={onDates} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Bounce onPress={onDates} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <CalChip day={first ? dayOfMonth(first.date) : '--'} />
             <View style={{ width: 34, height: 1.5, backgroundColor: INK, marginHorizontal: 6 }} />
             <CalChip day={last ? dayOfMonth(last.date) : '--'} />
-          </TouchableOpacity>
+          </Bounce>
 
-          <TouchableOpacity
+          <Bounce
             onPress={onPlace}
-            style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1, marginLeft: 12 }}
+            outerStyle={{ flexShrink: 1, marginLeft: 12 }}
+            style={{ flexDirection: 'row', alignItems: 'center' }}
           >
             <Pin />
             <Text numberOfLines={1} style={{ fontFamily: MONO, fontSize: 20, color: INK, flexShrink: 1 }}>
               {name.toLowerCase()}
             </Text>
-          </TouchableOpacity>
+          </Bounce>
         </View>
 
+        {/* rows mount when the drawer opens, so they cascade in each time */}
         {expanded &&
-          daily.slice(0, 4).map((day) => (
-            <View
+          daily.slice(0, 4).map((day, i) => (
+            <FadeIn
               key={day.date}
+              delay={120 + i * 80}
+              distance={14}
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16 }}
             >
               <Text style={{ width: 52, fontFamily: MONO, fontSize: 16, color: INK }}>{weekdayShort(day.date)}</Text>
@@ -53,7 +58,7 @@ export function Drawer({ expanded, onToggle, daily, name }: Props) {
               <Text style={{ width: 64, textAlign: 'right', fontFamily: MONO, fontSize: 16, color: INK }}>
                 {rounded(day.temp_min)}/{rounded(day.temp_max)}
               </Text>
-            </View>
+            </FadeIn>
           ))}
       </View>
     </View>
