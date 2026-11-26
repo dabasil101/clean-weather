@@ -1,19 +1,24 @@
-import '@/lib/sqlite/db';
+import '@/lib/sqlite/db'; // importing it creates the tables before any screen reads them
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BG } from '@/lib/theme';
+import { ThemeProvider, useTheme } from '@/lib/theme';
+
+function Shell() {
+  const { c, mode } = useTheme();
+  return (
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+        <Stack.Screen name="week" options={{ animation: 'slide_from_bottom' }} />
+      </Stack>
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: BG } }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="search" />
-        <Stack.Screen name="location/Locations" />
-        <Stack.Screen name="week/week" options={{ animation: 'slide_from_bottom' }} />
-      </Stack>
-    </GestureHandlerRootView>
+    <ThemeProvider>
+      <Shell />
+    </ThemeProvider>
   );
 }

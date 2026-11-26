@@ -6,17 +6,19 @@ import { Feather } from '@expo/vector-icons';
 import * as ExpoLocation from 'expo-location';
 import { Bounce, FadeIn, Pulse } from '@/components/Anim';
 import { Footer, Header } from '@/components/Parts';
+import { WeatherIcon } from '@/components/WeatherIcons';
 import { useAllLocations } from '@/hook/useAllLocations';
 import { useWeatherSync } from '@/hook/useWeatherSync';
 import { db, setSetting } from '@/lib/sqlite/db';
-import { BG, FAINT, INK, MONO } from '@/lib/theme';
-import { getVibe, rounded, roundCoord, weatherIcon } from '@/lib/weather';
+import { MONO, useTheme } from '@/lib/theme';
+import { getVibe, rounded, roundCoord } from '@/lib/weather';
 
 const MAX_LOCATIONS = 3;
 
 type GeoResult = { name: string; admin1?: string; country?: string; latitude: number; longitude: number };
 
 export default function LocationsScreen() {
+  const { c } = useTheme();
   const { locations, selectedId, removeLocation } = useAllLocations();
   const { syncLocation, isSyncing } = useWeatherSync();
   const [query, setQuery] = useState('');
@@ -100,25 +102,25 @@ export default function LocationsScreen() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BG, paddingHorizontal: 20 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg, paddingHorizontal: 20 }}>
       <Header back />
 
       {/* search */}
       <FadeIn delay={50} distance={-14}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Bounce onPress={() => inputRef.current?.focus()} hitSlop={10} scaleTo={0.8}>
-            <Feather name="search" size={30} color={INK} />
+            <Feather name="search" size={30} color={c.ink} />
           </Bounce>
           <TextInput
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
             placeholder="SEARCH LOCATION"
-            placeholderTextColor={INK}
+            placeholderTextColor={c.faint}
             autoCorrect={false}
             style={{
-              flex: 1, marginLeft: 12, borderWidth: 1.5, borderColor: INK, borderRadius: 8,
-              paddingVertical: 10, textAlign: 'center', fontFamily: MONO, fontSize: 14, color: INK,
+              flex: 1, marginLeft: 12, borderWidth: 1.5, borderColor: c.ink, borderRadius: 8,
+              paddingVertical: 10, textAlign: 'center', fontFamily: MONO, fontSize: 14, color: c.ink,
             }}
           />
         </View>
@@ -126,7 +128,7 @@ export default function LocationsScreen() {
 
       <FadeIn delay={150}>
         <Bounce onPress={useCurrentLocation} disabled={isSyncing} style={{ paddingVertical: 14 }} scaleTo={0.97}>
-          <Text style={{ textAlign: 'center', fontFamily: MONO, fontSize: 16, color: INK }}>
+          <Text style={{ textAlign: 'center', fontFamily: MONO, fontSize: 16, color: c.ink }}>
             Tap to use current location
           </Text>
         </Bounce>
@@ -134,10 +136,10 @@ export default function LocationsScreen() {
 
       {showResults ? (
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
-          {searching && <ActivityIndicator color={INK} style={{ marginTop: 24 }} />}
+          {searching && <ActivityIndicator color={c.ink} style={{ marginTop: 24 }} />}
           {!searching && results.length === 0 && (
             <FadeIn>
-              <Text style={{ textAlign: 'center', fontFamily: MONO, color: FAINT, marginTop: 24 }}>
+              <Text style={{ textAlign: 'center', fontFamily: MONO, color: c.faint, marginTop: 24 }}>
                 no results, try another name
               </Text>
             </FadeIn>
@@ -149,12 +151,12 @@ export default function LocationsScreen() {
                 disabled={isSyncing}
                 scaleTo={0.97}
                 style={{
-                  borderWidth: 2, borderColor: INK, borderRadius: 12, padding: 16, marginBottom: 12,
+                  borderWidth: 2, borderColor: c.ink, borderRadius: 12, padding: 16, marginBottom: 12,
                   opacity: isSyncing ? 0.5 : 1,
                 }}
               >
-                <Text style={{ fontFamily: MONO, fontSize: 18, color: INK }}>{r.name}</Text>
-                <Text style={{ fontFamily: MONO, fontSize: 13, color: FAINT, marginTop: 4 }}>
+                <Text style={{ fontFamily: MONO, fontSize: 18, color: c.ink }}>{r.name}</Text>
+                <Text style={{ fontFamily: MONO, fontSize: 13, color: c.faint, marginTop: 4 }}>
                   {[r.admin1, r.country].filter(Boolean).join(', ')}
                 </Text>
               </Bounce>
@@ -163,10 +165,10 @@ export default function LocationsScreen() {
         </ScrollView>
       ) : (
         // three stacked slots; each slides in from the right
-        <View style={{ flex: 1, borderWidth: 2, borderColor: INK, borderRadius: 14, overflow: 'hidden', marginBottom: 8 }}>
+        <View style={{ flex: 1, borderWidth: 2, borderColor: c.ink, borderRadius: 14, overflow: 'hidden', marginBottom: 8 }}>
           {Array.from({ length: MAX_LOCATIONS }).map((_, i) => {
             const loc = locations[i];
-            const border = { borderTopWidth: i > 0 ? 2 : 0, borderColor: INK };
+            const border = { borderTopWidth: i > 0 ? 2 : 0, borderColor: c.ink };
 
             if (!loc) {
               return (
@@ -178,7 +180,7 @@ export default function LocationsScreen() {
                     style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, border]}
                   >
                     <Pulse>
-                      <Text style={{ fontFamily: MONO, fontSize: 84, color: INK }}>?</Text>
+                      <Text style={{ fontFamily: MONO, fontSize: 84, color: c.ink }}>?</Text>
                     </Pulse>
                   </Bounce>
                 </FadeIn>
@@ -188,18 +190,20 @@ export default function LocationsScreen() {
             return (
               <FadeIn key={loc.id} kind="right" distance={60} delay={250 + i * 120} style={{ flex: 1 }}>
                 <Bounce onPress={() => select(loc.id)} scaleTo={0.98} outerStyle={{ flex: 1 }} style={[{ flex: 1, padding: 12 }, border]}>
-                  <Text style={{ fontFamily: MONO, fontSize: 16, color: INK }}>
+                  <Text style={{ fontFamily: MONO, fontSize: 16, color: c.ink }}>
                     {loc.name}
                     {loc.id === selectedId ? '  •' : ''}
                   </Text>
                   <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={{ fontFamily: MONO, fontSize: 64, fontWeight: '300', color: INK }}>
+                    <Text style={{ fontFamily: MONO, fontSize: 64, fontWeight: '300', color: c.ink }}>
                       {rounded(loc.current_temp)}
                     </Text>
-                    <Text style={{ flex: 1, fontFamily: MONO, fontSize: 14, marginLeft: 8, color: INK }}>
+                    <Text style={{ flex: 1, fontFamily: MONO, fontSize: 14, marginLeft: 8, color: c.ink }}>
                       {getVibe(loc.current_temp, loc.current_weather_code, loc.upcoming_codes)}
                     </Text>
-                    <Text style={{ fontSize: 40, marginRight: 28 }}>{weatherIcon(loc.current_weather_code)}</Text>
+                    <View style={{ marginRight: 28 }}>
+                      <WeatherIcon code={loc.current_weather_code} size={40} strokeWidth={1.5} />
+                    </View>
                   </View>
                   <Bounce
                     onPress={() => confirmRemove(loc.id, loc.name)}
@@ -207,7 +211,7 @@ export default function LocationsScreen() {
                     scaleTo={0.7}
                     outerStyle={{ position: 'absolute', right: 12, bottom: 12 }}
                   >
-                    <Feather name="trash-2" size={20} color={INK} />
+                    <Feather name="trash-2" size={20} color={c.ink} />
                   </Bounce>
                 </Bounce>
               </FadeIn>

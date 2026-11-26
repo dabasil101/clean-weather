@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated, Dimensions, Easing, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle,
 } from 'react-native';
-import { INK } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 /** Fade + slide (or pop) in. Replays whenever `retrigger` changes. */
 export function FadeIn({
@@ -89,7 +89,7 @@ export function Float({ children, amplitude = 6, duration = 2600 }: { children: 
       style={{
         transform: [
           { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-amplitude, amplitude] }) },
-          { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] }) },
+          { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '3deg'] }) },
         ],
       }}
     >
@@ -124,7 +124,7 @@ export function Pulse({ children }: { children: ReactNode }) {
   );
 }
 
-/** Number that rolls up/down to its new value. */
+/** Number that rolls up/down to its new value. Remount (change `key`) to replay from 0. */
 export function CountUp({ value, style, duration = 900 }: { value: number | null; style?: StyleProp<TextStyle>; duration?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(0);
@@ -139,11 +139,16 @@ export function CountUp({ value, style, duration = 900 }: { value: number | null
     Animated.timing(v, { toValue: value, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [value, duration, v]);
 
-  return <Text style={style}>{value == null ? '--' : shown}</Text>;
+  return (
+    <Text allowFontScaling={false} style={style}>
+      {value == null ? '--' : shown}
+    </Text>
+  );
 }
 
-/** Thin black rain streaks. 'rain' = full shower, 'soon' = a few drops as a warning. */
+/** Thin rain streaks. 'rain' = full shower, 'soon' = a few drops as a warning. */
 function Drop({ x, delay, duration, len, height, opacity }: { x: number; delay: number; duration: number; len: number; height: number; opacity: number }) {
+  const { c } = useTheme();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const anim = Animated.sequence([
@@ -158,7 +163,7 @@ function Drop({ x, delay, duration, len, height, opacity }: { x: number; delay: 
     <Animated.View
       style={{
         position: 'absolute', left: `${x}%`, top: 0, width: 1.5, height: len, borderRadius: 1,
-        backgroundColor: INK, opacity,
+        backgroundColor: c.ink, opacity,
         transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-len, height] }) }],
       }}
     />

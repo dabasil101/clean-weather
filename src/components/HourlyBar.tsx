@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, View } from 'react-native';
 import { FadeIn } from '@/components/Anim';
-import { INK, MONO } from '@/lib/theme';
-import { hourOf, rounded, weatherIcon } from '@/lib/weather';
+import { WeatherIcon } from '@/components/WeatherIcons';
+import { MONO, useTheme } from '@/lib/theme';
+import { hourOf, rounded } from '@/lib/weather';
 import type { Hourly } from '@/lib/sqlite/db';
 
 /** 5 hours visible at a time; items cascade in, and the bar above tracks the scroll. */
 export function HourlyBar({ hours, animKey }: { hours: Hourly[]; animKey?: unknown }) {
+  const { c } = useTheme();
   const [viewW, setViewW] = useState(0);
   const [contentW, setContentW] = useState(0);
   const [x, setX] = useState(0);
@@ -19,11 +21,11 @@ export function HourlyBar({ hours, animKey }: { hours: Hourly[]; animKey?: unkno
   return (
     <View onLayout={(e) => setViewW(e.nativeEvent.layout.width)}>
       <View style={{ height: 8, justifyContent: 'center', marginBottom: 10 }}>
-        <View style={{ height: 1.5, backgroundColor: INK }} />
+        <View style={{ height: 1.5, backgroundColor: c.ink }} />
         <View
           style={{
             position: 'absolute', left: thumbLeft, width: thumbW, height: 5,
-            borderRadius: 3, backgroundColor: INK,
+            borderRadius: 3, backgroundColor: c.ink,
           }}
         />
       </View>
@@ -45,9 +47,11 @@ export function HourlyBar({ hours, animKey }: { hours: Hourly[]; animKey?: unkno
               retrigger={animKey}
               style={{ width: itemW, alignItems: 'center' }}
             >
-              <Text style={{ fontFamily: MONO, fontSize: 13, color: INK }}>{i === 0 ? 'now' : hourOf(h.time)}</Text>
-              <Text style={{ fontSize: 26, marginVertical: 8 }}>{weatherIcon(h.weather_code)}</Text>
-              <Text style={{ fontFamily: MONO, fontSize: 15, color: INK }}>{rounded(h.temp)}</Text>
+              <Text style={{ fontFamily: MONO, fontSize: 13, color: c.ink }}>{i === 0 ? 'now' : hourOf(h.time)}</Text>
+              <View style={{ marginVertical: 8 }}>
+                <WeatherIcon code={h.weather_code} size={26} />
+              </View>
+              <Text style={{ fontFamily: MONO, fontSize: 15, color: c.ink }}>{rounded(h.temp)}</Text>
             </FadeIn>
           ))}
         </ScrollView>
