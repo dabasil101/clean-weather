@@ -3,9 +3,9 @@
 > **Clean Weather** is a small, minimalist weather app. The app is just the gateway: the point of this repo is to show **how to design, create, write to, read from, and debug a SQLite database in a React Native (Expo) app**, using real code that runs on a real phone.
 
 <p align="center">
-  <img src="docs/images/home-dark-clear.jpg" width="220" alt="Home screen, dark theme, clear weather" />
-  <img src="docs/images/home-light-rain.jpg" width="220" alt="Home screen, light theme, rain" />
-  <img src="docs/images/locations.jpg" width="220" alt="Locations screen with three saved places" />
+  <img src="assets/images/home-dark-clear.jpg" width="220" alt="Home screen, dark theme, clear weather" />
+  <img src="assets/images/home-light-rain.jpg" width="220" alt="Home screen, light theme, rain" />
+  <img src="assets/images/locations.jpg" width="220" alt="Locations screen with three saved places" />
 </p>
 
 ---
@@ -70,9 +70,9 @@ In this app the weather API is the *source of truth*, and SQLite is a **local ca
 - **Theme:** light/dark toggle (saved in SQLite too).
 
 <p align="center">
-  <img src="docs/images/home-dark-rain.jpg" width="200" alt="Home, dark, rain with falling streaks" />
-  <img src="docs/images/home-light-partly-cloudy.jpg" width="200" alt="Home, light, partly cloudy, -4 degrees" />
-  <img src="docs/images/week.jpg" width="200" alt="Seven day forecast" />
+  <img src="assets/images/home-dark-rain.jpg" width="200" alt="Home, dark, rain with falling streaks" />
+  <img src="assets/images/home-light-partly-cloudy.jpg" width="200" alt="Home, light, partly cloudy, -4 degrees" />
+  <img src="assets/images/week.jpg" width="200" alt="Seven day forecast" />
 </p>
 
 ### Data flow
@@ -629,7 +629,7 @@ The sync hook caught errors and returned nothing, so the screen showed "added su
 
 - **`SQLiteProvider` + `useSQLiteContext`:** the provider-based pattern from `expo-sqlite`, with an `onInit` callback for migrations. A good fit once you outgrow one global `db`.
 - **Async API:** move to `openDatabaseAsync` and `withTransactionAsync` for large imports.
-- **Live queries:** `expo-sqlite` can notify you of changes (change listeners), and ORMs such as [Drizzle](https://orm.drizzle.team/docs/connect-expo-sqlite) build `useLiveQuery` hooks on top. Check the docs for your SDK version.
+- **Live queries:** `expo-sqlite` can notify you of changes (change listeners), and ORMs such as [Drizzle](https://orm.drizzle.team/assets/connect-expo-sqlite) build `useLiveQuery` hooks on top. Check the docs for your SDK version.
 - **Indexes:** add `CREATE INDEX` for columns you filter on often. Here the composite primary keys already index the hot queries.
 - **Encryption:** SQLCipher support exists via the `expo-sqlite` config plugin.
 - **Sync to a backend:** keep SQLite as the local source for the UI, and push or pull to Supabase / your API in the background.
@@ -640,20 +640,20 @@ The sync hook caught errors and returned nothing, so the screen showed "added su
 
 | Screenshot | File | What to highlight |
 | --- | --- | --- |
-| ![db.ts](docs/images/code-db-ts.png) | `src/lib/sqlite/db.ts` | the schema string and `initializeDatabase()` |
-| ![server.ts](docs/images/code-server-ts.png) | `src/lib/server/server.ts` | the transaction and the upsert |
-| ![hooks](docs/images/code-hooks.png) | `src/hook/useLocationWeather.ts` | typed `getAllSync<T>` and `useFocusEffect` |
-| ![settings](docs/images/code-settings.png) | `src/lib/sqlite/db.ts` | `getSetting` / `setSetting` |
+| ![db.ts](assets/images/code-db-ts.png) | `src/lib/sqlite/db.ts` | the schema string and `initializeDatabase()` |
+| ![server.ts](assets/images/code-server-ts.png) | `src/lib/server/server.ts` | the transaction and the upsert |
+| ![hooks](assets/images/code-hooks.png) | `src/hook/useLocationWeather.ts` | typed `getAllSync<T>` and `useFocusEffect` |
+| ![settings](assets/images/code-settings.png) | `src/lib/sqlite/db.ts` | `getSetting` / `setSetting` |
 
 ### The UI, one more look
 
 <p align="center">
-  <img src="docs/images/home-dark-clear.jpg" width="170" alt="Dark, clear" />
-  <img src="docs/images/home-dark-rain.jpg" width="170" alt="Dark, rain" />
-  <img src="docs/images/home-light-rain.jpg" width="170" alt="Light, rain" />
-  <img src="docs/images/home-light-partly-cloudy.jpg" width="170" alt="Light, partly cloudy" />
-  <img src="docs/images/week.jpg" width="170" alt="Week" />
-  <img src="docs/images/locations.jpg" width="170" alt="Locations" />
+  <img src="assets/images/home-dark-clear.jpg" width="170" alt="Dark, clear" />
+  <img src="assets/images/home-dark-rain.jpg" width="170" alt="Dark, rain" />
+  <img src="assets/images/home-light-rain.jpg" width="170" alt="Light, rain" />
+  <img src="assets/images/home-light-partly-cloudy.jpg" width="170" alt="Light, partly cloudy" />
+  <img src="assets/images/week.jpg" width="170" alt="Week" />
+  <img src="assets/images/locations.jpg" width="170" alt="Locations" />
 </p>
 
 ## 20. Credits
