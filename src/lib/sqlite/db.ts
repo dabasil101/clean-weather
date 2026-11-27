@@ -1,7 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { WMO_CODES } from '../weather';
 
-// New file name on purpose: the old DB had no UNIQUE constraint, no utc_offset and no last_synced.
 export const db = SQLite.openDatabaseSync('clean_weather_v2.db');
 
 export type Location = {
@@ -10,8 +9,8 @@ export type Location = {
   latitude: number;
   longitude: number;
   timezone: string;
-  utc_offset: number; // seconds
-  last_synced: number | null; // epoch ms
+  utc_offset: number; 
+  last_synced: number | null; 
 };
 
 export type Hourly = {
